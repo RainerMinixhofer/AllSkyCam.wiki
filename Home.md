@@ -1,4 +1,4 @@
-Installation of NanoPi M4 for Allskycamera
+# AllSkyCamera Build Instructions
 =================================
 
 Setup of SD Card:
