@@ -1,5 +1,7 @@
 # AllSkyCamera Build Instructions
 
+## Build Instructions for AllSkyCamera
+
 ## Setup [NanoPi M4](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_M4) 
 
 ### Setup of SD Card:
