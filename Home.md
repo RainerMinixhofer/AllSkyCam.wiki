@@ -1,6 +1,6 @@
 # AllSkyCamera Build Instructions
 
-## Build Instructions for AllSkyCamera
+## Build Instructions for AllSkyCamera Hardware
 
 ## Setup [NanoPi M4](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_M4) 
 
