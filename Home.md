@@ -1,8 +1,8 @@
 # AllSkyCamera Build Instructions
-=================================
 
-Setup of SD Card:
-----------------------
+## Setup [NanoPi M4](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_M4) 
+
+### Setup of SD Card:
 
 Since the memory consumption during the recompilation of the required OpenCV Package is significant (about 16GB) 
 a 64GB SD Card is recommended as root file system. 
@@ -16,8 +16,8 @@ to the full size of the SD Card.
 
 Then we can insert the SD Card into the NanoPi M4 SD Card slot and reboot
 
-Configure the System with npi-config:
------------------------------------------------
+### Configure the System with npi-config:
+
 (see http://wiki.friendlyarm.com/wiki/index.php/NanoPi_M4#Configure_System_with_npi-config)
 
 After the reboot start npi-config with `sudo npi-config`
@@ -27,8 +27,8 @@ After the reboot start npi-config with `sudo npi-config`
 Then login into the server via `ssh pi@allskycam`
 The root account has the password "fa" => change it to a more secure password via `sudo passwd root`
 
-Rename the default user "pi" to "\<new-user>":
---------------------------------------------------
+### Rename the default user "pi" to "\<new-user>":
+
 exit the ssh session
 re-login with 
 `ssh root@allskycam`
@@ -47,8 +47,8 @@ exit and relogin with new user
 if the login works disable the root account by locking the password 
 `sudo passwd -l root`
 
-Set internal time server as reference:
-----------------------------------------------
+### Set internal time server as reference:
+
 edit  ***/etc/default/ntpdate***
 and change
 
@@ -77,20 +77,17 @@ And then check the system- and hw-clock settings with
 
 `sudo timedatectl status`
 
-Add Swap Space:
----------------------
+### Add Swap Space:
 
 Since we run into memory problems during compilation of opencv later we add a swap space according to the
 tutorial under: https://www.digitalocean.com/community/tutorials/how-to-add-swap-space-on-ubuntu-16-04
 
-Update to the most recent packages:
----------------------------------------------
+### Update to the most recent packages:
 
 `sudo apt-get update`
 `sudo apt-get upgrade`
 
-Get the WiringPi Package:
----------------------------------
+### Get the WiringPi Package:
 
 Follow the outline under http://wiki.friendlyarm.com/wiki/index.php/NanoPi_M4#WiringPi_and_Python_Wrapper
 
@@ -111,8 +108,7 @@ Install the Python 3 bindings too
 `wget http://112.124.9.243:8888/wiringpi/friendlyelec-rk3399/wiringpi-2.44.4-py3.6-linux-aarch64.egg`
 `sudo easy_install wiringpi-2.44.4-py3.6-linux-aarch64.egg`
 
-Allow access to GPIO without root rights:
----------------------------------------------------
+### Allow access to GPIO without root rights:
 
 Taken and modified from http://www.netzmafia.de/skripten/hardware/RasPi/RasPi_GPIO_Shell.html
 
@@ -160,8 +156,7 @@ then we set the GPIO back to the original setting with
 `echo "in" > /sys/class/gpio/gpio33/direction`
 `echo "33" > /sys/class/gpio/unexport`
 
-Pinout of GPIO Pins for the NanoPi M4:
--------------------------------------------------
+### Pinout of GPIO Pins for the NanoPi M4:
 
 Taken from [Forum Entry](ttps://forum.armbian.com/topic/7511-nanopi-m4/?page=4):
 The correct formula for the port number is (32p + 8q + r) , where p, q, r are from the pin name  GPIOp_qr.  q is ABCD corresponding to 0123.
@@ -193,8 +188,7 @@ Switch off:
 `echo "35" > /sys/class/gpio/unexport`
 
 
-Get I2C adresses of connected hardware:
----------------------------------------------------
+### Get I2C adresses of connected hardware:
 
 To find out the correct I2C address of the AdaFruit HAT and the IR thermometer we do I2C debugging with and without connected Hardware.
 The NanoPi M4 has three I2C buses (0 to 2) which are wired at the 40-pin header on the board (there are three other buses namely #4/#7 and #9 but they are not wired out and #9 is even crashing the whole NanoPI when probing with i2cdetect)
@@ -206,8 +200,7 @@ When connecting the NanoHAT we find no additional addresses on bus0 and bus1 but
 When connecting the IR thermometer GY-906, only one additional I2C address is showing up on bus2, namely **0x5A**. This is consistent with the GY-906 board documentation.
 When connecting the INA219 DC Current monitor, the I2C address **0x40** is showing up on bus2. This is consistent with the INA219 datasheet when the jumpers A0 and A1 are left open.
 
-Update USB IDs and show USB tree:
---------------------------------------------
+### Update USB IDs and show USB tree:
 
 To prevent problems with very short exposures (during daylight) of the unbuffered images of the ZWO ASI camera, we need to check if the camera is really running on USB3.0 mode. In USB2.0 or slower mode the camera is working but exposures shorter than about 200 \mu s are always experiencing about this exposure and will thus have always the same intensity histogram.
 Therefore we first list the usb devices with
@@ -245,8 +238,7 @@ or add the entries for the Vendor and Device ID into the file directly.
   where -a 2 means cyle -R means re-registering the USB device -l denotes the USB3.0 hub and -p the port number the camera is connected to.
   
 
-Install TightVNC Server:
-------------------------------
+### Install TightVNC Server:
 
 See tutorial: 'https://www.digitalocean.com/community/tutorials/how-to-install-and-configure-vnc-on-ubuntu-18-04'
 
@@ -279,8 +271,7 @@ To run the server as system service follow Step 4 in the Tutorial
 
 Now we can access the NanoPi Desktop environment with TightVNC
 
-Start X11VNC as automatic inetd service to enable Qtk based application display (e.g. Spyder3 not working with TightVNC)
-------------------------------------------
+### Start X11VNC as automatic inetd service to enable Qtk based application display (e.g. Spyder3 not working with TightVNC)
 
 See tutorial: https://ubuntuforums.org/showthread.php?t=363236
 
@@ -326,8 +317,7 @@ replace the
 
 Now you can connect to display :0 from another machine by using a VNC client.
 
-Install ZWO ASI SDK:
----------------------------
+### Install ZWO ASI SDK:
 
 enter Documents directors 
 `cd ~/Documents`
@@ -353,8 +343,7 @@ Finally we get the python bindings for the ZWO ASI SDK
 `cd python-zwoasi`
 `python3 setup.py install --user`
 
-Install EXIFtool:
---------------------
+### Install EXIFtool:
 
 Exiftool is one of the few tools which allows reading, modifying and writing of EXIF metadata for jpg, png and tiff files.
 
@@ -442,8 +431,7 @@ To enable some non standard EXIF tags (e.g. for gain settings of the camera) we 
     #------------------------------------------------------------------------------
     1;  #end
 
-Install OpenCV:
---------------------
+### Install OpenCV:
 
 Since the packaged opencv is outdated we compile the whole package from the most recent release 4.0
 
@@ -476,9 +464,7 @@ Run core tests (takes some time):
 There are multiple other tests if opencv was installed with the extra modules. All of these tests should start with 
 `./bin/opencv_test_<module name>`
 
-Install SEP for Python ([Python library for Source Extraction and Photometry](https://sep.readthedocs.io/en/v1.0.x/index.html)):
-------------------------------------------------------------------------------------------------
-
+### Install SEP for Python ([Python library for Source Extraction and Photometry](https://sep.readthedocs.io/en/v1.0.x/index.html)):
 
 * spatially variable background and noise estimation
 * source extraction, with on-the-fly convolution and source deblending
@@ -490,53 +476,45 @@ To install SEP for Python 3 via
 `pip3 install cython`
 `pip3 install --no-deps sep fitsio`
 
-Install ephem for Python:
---------------------------------
+### Install ephem for Python:
 
 To calculate dusk, dawn, rise, set and transit times we use the Python astronomy package ephem.
 To install Ephem for Python 3 via 
 `pip3 install ephem`
 
-Install MetPy for Meteorological (e.g. Dew Point) calculations:
------------------------------------------------------------------------------
+### Install MetPy for Meteorological (e.g. Dew Point) calculations:
 
 `pip3 install metpy`
 
-Install astropy for FITS file handling:
------------------------------------------------------------------------------
+### Install astropy for FITS file handling:
 
 `pip3 install astropy astroplan`
 
-Install Colour - Science and Colour - HDRI to enable the generation of HDR images
-----------------------------------------------------------------------------
+### Install Colour - Science and Colour - HDRI to enable the generation of HDR images
 
 `pip3 install colour-science colour-hdri`
 
-Install tzlocal and apscheduler to get local timezone names for mean local time calculation and schedule the image capture for analemma
--------------------------------------------------------------------------------------------------
+### Install tzlocal and apscheduler to get local timezone names for mean local time calculation and schedule the image capture for analemma
 
 `pip3 install tzlocal apscheduler`
 
-Install Flask packages for Streaming Video from AllSkyCamera to Webpage
----------------------------------------------------------------------------------------------
+### Install Flask packages for Streaming Video from AllSkyCamera to Webpage
 
 `pip3 install flask`
 
-Install Packages for Image Postprocessing and finding constellations
-------------------------------------------------------------------------------------
+### Install Packages for Image Postprocessing and finding constellations
 
 `sudo apt install libxslt-dev libxml2-dev`
 `sudo pip3 install sklearn`
 
-Install Spyder as Python3 IDE and enable spyder-kernels for acessing a remote kernel through Spyder3:
----------------------------------------------------------------------------------------------------------------------------------
+### Install Spyder as Python3 IDE and enable spyder-kernels for acessing a remote kernel through Spyder3:
 
 `sudo apt-get install spyder`
 `sudo apt-get install python3-matplotlib`
 `pip3 install spyder-kernels`
 `sudo apt-get install jupyter`
 
-Install paramiko and local python packages required for static code checking on Windows machine
+### Install paramiko and local python packages required for static code checking on Windows machine
 
 Fire up anaconda prompt and the run
 
@@ -544,7 +522,7 @@ Fire up anaconda prompt and the run
 `conda install -c anaconda ephem`
 `conda install -c conda-forge opencv`
 
-Start ipython kernel for remote access: (taken from tutorial under http://docs.spyder-ide.org/ipythonconsole.html#connect-to-an-external-kernel):
+### Start ipython kernel for remote access: (taken from tutorial under http://docs.spyder-ide.org/ipythonconsole.html#connect-to-an-external-kernel):
 
 run 
 `python -m spyder_kernels.console&`
@@ -560,8 +538,7 @@ The file position can be found via
 
 Connect to this file from the local Spyder application via console->connect to existing kernel
 
-Install Samba to remotely access the python scripts:
-----------------------------------------------------------------
+### Install Samba to remotely access the python scripts:
 
 `sudo apt-get update`
 `sudo apt-get install samba samba-common-bin`
@@ -592,8 +569,7 @@ Now one can access the files in Home directory via
 
 share and open the remote scripts in the Spyder IDE
 
-Start Jupyter Notebook environment to test python script commands:
---------------------------------------------------------------------------------------
+### Start Jupyter Notebook environment to test python script commands:
 
 To prepare the jupyter notebook environment for server operation please check out the description of the setup of the jupyter_notebook_config.py file under [Link](https://jupyter-notebook.readthedocs.io/en/stable/public_server.html). There you find how to generate the .py config file, how to define a login-password and how to make the server public to the intranet.
 
@@ -609,8 +585,7 @@ opening the browser locally and browse to
 
 to get to the Jupyter Notebook Framework.
 
-Install CodeLite as C++ IDE:
-----------------------------------
+### Install CodeLite as C++ IDE:
 
 `sudo apt-key adv --fetch-keys http://repos.codelite.org/CodeLite.asc`
 `sudo apt-add-repository 'deb https://repos.codelite.org/ubuntu/ bionic universe'`
@@ -619,8 +594,7 @@ Install CodeLite as C++ IDE:
 
 Start codelite and go through the Setup Wizard to detect the available compilers on the system. You can run this step later with Help->Run the Setup Wizard...
 
-DHT22 Sensor Readout Executable:
---------------------------------------------
+### Build DHT22 Sensor Readout Executable:
 
 The Readout of the DHT22 sensor is then done with the code found under
 http://www.uugear.com/portfolio/read-dht1122-temperature-humidity-sensor-from-raspberry-pi/
@@ -630,8 +604,7 @@ To build the code correctly the additional libraries wiringPi, crypt, pthread an
 The build executable needs to be run with 
 `sudo ./DHT`
 
-NanoHAT Motordriver (not used, since power mgmt. is better for the AdaFruit HAT, see next section):
------------------------------------------------------------------
+### DEPRECIATED: Setup NanoHAT Motordriver (not used, since power mgmt. is better for the AdaFruit HAT, see next section):
 
 Connection schematic for stepper motors see Image http://wiki.friendlyarm.com/wiki/index.php/File:NanoHat_Motor-02.jpg on http://wiki.friendlyarm.com/wiki/index.php/NanoHat_Motor#Install_NanoHAT-Motor-Python-Library
 The HAT gets powered through a 12V PoE+ Power Splitter which is connected to the Power clamps.
@@ -662,9 +635,7 @@ in the next line. This fix breaks the autodetection of the NanoPI, but we are us
 
  Please note that for this test the power supply should at least provide 3-4 Amps to ensure that the NanoPi M4 is still properly supplied with 5V, since the test is drawing a lot of power.
 
-AdaFruit DC/Stepper Motor HAT:
-------------------------------------------
-
+### Setup AdaFruit DC/Stepper Motor HAT:
 
 The connection labeling of the Stepper Motor (see https://www.amazon.de/dp/B0777JN7JV/ref=twister_B077HRCKBQ?_encoding=UTF8&psc=1) is Black (A+), Green (A-), Red (B+), Blue (B-) and thus we have to connect A+/A- to M1 Left/Right and B+/B- to M2 Right/Left. GND and the M3 and M4 clamps stay unconnected. We can check this cable assignment by using an oscilloscope as described in http://www.hteck.ca/motor/s-motor_wire/stepper-motor.html.
 
@@ -797,13 +768,11 @@ If we use Stepper Motors (top section above) we have to use motor number 0 for a
 
  which does one motor step forward and one moter step backward respectively.
 			
-Document Viewer:
------------------------
+### Document Viewer:
 
 `sudo apt-get install evince`
 
-KStars and INDI:
----------------------
+### KStars and INDI:
 
 `sudo apt-get install kstars`
 `sudo apt-add-repository ppa:mutlaqja/ppa`
@@ -816,8 +785,7 @@ we can now start an INDI server with
 
 and use KStars under Windows to remotely control the ASI camera
 
-Planetary Imager (for focusing and imaging tests):
---------------------------------------------------------------
+### Planetary Imager (for focusing and imaging tests):
 
 Planetary Imager needs OpenCV 3.0 (its not working with OpenCV 4.0) so we have to install it in parallel to v4.0 and tell cmake where to find it (***/usr/share/OpenCV***)
 
@@ -830,8 +798,7 @@ Planetary Imager needs OpenCV 3.0 (its not working with OpenCV 4.0) so we have t
 `make all`
 `sudo make install`
 
-StarCharter:
-----------------
+### StarCharter:
 
 Download clone of StarCharter from Github
 `git clone https://github.com/dcf21/star-charter.git`
@@ -871,8 +838,7 @@ To enable the plotting of ephemeris we need to install ephemeris-compute as well
 
 To get the ephemeris demos of starcharters "jupiter_ephemeris.sch" and "venus_ephemeris.sch" running one needs to adjust the relative path of ephemeris_compute given by the parameter "ephemeris_compute_path"  to e.g. "../../ephemeris-compute/bin/ephem.bin" as well.
 
-File repository on server:
--------------------------------
+### File repository on server:
 
 We first install smbclient to get access to the NAS file server
 
@@ -911,8 +877,8 @@ To make this mount permanent even during startup we add the following line to th
 
 please note that we have enabled users to mount this point, so no sudo is necessary. By setting read permission only to \<user> mount is preventing the mounting of this mount point by any other user.
 
-Optional Alternative: Enable SCP transfer of files without prompting for password:
--------------------------------------------------------------------------------------------------------
+### Optional Alternative: Enable SCP transfer of files without prompting for password:
+
 We copy the images with scp over the network using automatic ssh authentication:
 
 We first generate a public/private key-pair on the source server
@@ -924,8 +890,7 @@ Warning sshd is VERY picky about the permissions of the directory and does not a
 ***/home/\<new-user>/.ssh*** needs to have 700 permissions
 ***/home/\<new-user>/.ssh/authorized_keys*** and ***/home/\<new-user>/.ssh/known_hosts*** need to have 600 permissions
 
-Run allskycapture.py as service:
-----------------------------------------
+### Run allskycapture.py as service:
 
 To run allskycapture.py as service (named allskycam) we define a new file ***allskycam.service*** under ***/lib/systemd/system/***
 with the contents:
@@ -971,8 +936,7 @@ and check if it's running with
 
 `sudo service allskycam status`
 
-Enable Logrotation of allskycam.log log file:
------------------------------------------------------
+### Enable Logrotation of allskycam.log log file:
 
 Just generate a file named /etc/logrotate.d/allskycam with the following content:
 
@@ -986,8 +950,7 @@ Just generate a file named /etc/logrotate.d/allskycam with the following content
             rotate 10
     }
 
-Generate script to start DHT22 executable and make it sudoable:
----------------------------------------------------------------------------------
+### Generate script to start DHT22 executable and make it sudoable:
 
 (see also tutorial in https://askubuntu.com/questions/155791/how-do-i-sudo-a-command-in-a-script-without-being-asked-for-a-password)
 
